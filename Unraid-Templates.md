@@ -1,5 +1,5 @@
 ## Dockhand
-
+![alt](https://raw.githubusercontent.com/Finsys/dockhand/refs/heads/main/static/logo-light.webp)
 A powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity.
 
 ### Features
