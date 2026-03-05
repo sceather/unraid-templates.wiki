@@ -1,4 +1,4 @@
-#### `Available Templates`
+## `Available Templates`
 
 ## Dockhand
 <img align="left" src="https://raw.githubusercontent.com/Finsys/dockhand/refs/heads/main/static/logo-light.webp" width="100" />
