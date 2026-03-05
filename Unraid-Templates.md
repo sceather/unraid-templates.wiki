@@ -1,6 +1,8 @@
 ## Dockhand
-![alt](https://raw.githubusercontent.com/Finsys/dockhand/refs/heads/main/static/logo-light.webp)
-A powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity.
+<img align="left" src="https://raw.githubusercontent.com/Finsys/dockhand/refs/heads/main/static/logo-light.webp" width="100" />
+ 
+A powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity.<br><br><br>
+
 
 ### Features
 * Container Management: Start, stop, restart, and monitor containers in real-time
