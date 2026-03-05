@@ -24,5 +24,3 @@ A powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. 
 - Website: https://dockhand.pro  
 - Documentation: https://dockhand.pro/manual  
 - Project: https://github.com/Finsys/dockhand
-
-----
