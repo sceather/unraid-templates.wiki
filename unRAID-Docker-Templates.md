@@ -1,9 +1,9 @@
-## [Dockhand](https://github.com/sceather/unraid-templates/blob/main/Dockhand.xml)
-<img align="left" src="https://raw.githubusercontent.com/Finsys/dockhand/refs/heads/main/static/logo-light.webp" width="100" />
+<img align="left" src="https://raw.githubusercontent.com/Finsys/dockhand/refs/heads/main/static/logo-light.webp" width="75" />
 
-Dockhand is a powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity.
-<br/>
-<br/>
+## [Dockhand](https://github.com/sceather/unraid-templates/blob/main/Dockhand.xml)
+
+
+Dockhand is a powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity.<br/><br/><br/>   
 
 
 ### Features
@@ -29,10 +29,9 @@ Dockhand is a powerful, intuitive Docker platform. Free for homelabs, ready for 
 - Project: https://github.com/Finsys/dockhand
 
 ## [selfh.st Icons](https://github.com/sceather/unraid-templates/blob/main/Dockhand.xml)
-<img align="left" src="https://github.com/selfhst/icons/blob/main/svg/selfh-st.svg" width="100" />
+<img align="left" src="https://github.com/selfhst/icons/blob/main/svg/selfh-st.svg" width="75" /> <br/><br/><br/>
  
-**selfh.st/icons** is a collection of logos and icons for self-hosted (and non-self-hosted) software. The collection is available for browsing via the directory at [selfh.st/icons](https://selfh.st/icons) and served to users directly from this repo using the jsDelivr content delivery network. To self-host the collection, users should refer to the [repository's wiki](https://github.com/selfhst/icons/wiki).
-<br><br>
+**selfh.st/icons** is a collection of logos and icons for self-hosted (and non-self-hosted) software. The collection is available for browsing via the directory at [selfh.st/icons](https://selfh.st/icons) and served to users directly from this repo using the jsDelivr content delivery network. To self-host the collection, users should refer to the [repository's wiki](https://github.com/selfhst/icons/wiki).<br/><br/><br/>
 
 ### Features
 
