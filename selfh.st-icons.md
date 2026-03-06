@@ -1,4 +1,4 @@
-<img align="left" src="https://github.com/selfhst/icons/blob/main/svg/selfh-st.svg" width="75" />
+<img align="left" src="https://github.com/selfhst/icons/blob/main/svg/selfh-st.svg" width="70" />
 
 selfh.st/icons is a collection of logos and icons for self-hosted (and non-self-hosted) software. The collection is available for browsing via the directory at [selfh.st/icons](https://selfh.st/icons) and served to users directly from this repo using the jsDelivr content delivery network. So you don't need to install anything if you want to use the jsDelivr CDN icons but the only reason I set this up was to self host the collection so I will guide you through how I set it up. 
 
