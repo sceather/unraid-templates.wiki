@@ -1,4 +1,4 @@
-# **This is a collection of Docker container templates for unRAID.** 
+**This is a collection of Docker container templates for unRAID.** 
 
 📋 Adding Templates to unRAID
 
