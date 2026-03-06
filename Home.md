@@ -4,3 +4,6 @@ If the template is not available in the unRAID Community Applications yet you ca
 ```
 /boot/config/plugins/dockerMan/templates-user/
 ```
+
+Dockhand XML Template - https://github.com/sceather/unraid-templates/blob/main/Dockhand.xml
+Self.st Icons XML Template - https://github.com/sceather/unraid-templates/blob/main/Dockhand.xml
