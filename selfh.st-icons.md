@@ -31,14 +31,8 @@ By default, the directory provides SVG icons (when available) in standard, dark,
 ## Self Host Collection
 The documentation covered on this page, [selfh.st/icons wiki](https://github.com/selfhst/icons/wiki), outlines the process for deploying a container to reference and colorize [selfh.st/icons](https://selfh.st/icons) via HEX color codes. I will go over how I did it.
 
-### Docker XML Template
-The template is not yet available in the unRAID Community Applications so you will need to install it manually by downloading https://github.com/sceather/unraid-templates/blob/main/selfhst-icons.xml and place it in:
-
-```
-/boot/config/plugins/dockerMan/templates-user/
-```
 ### Create a User Script
-Now that you know where you are going to store them we will create a user script to sync icon files from the https://github.com/selfhst/icons GitHub repo to a local directory. 
+We need to create a user script to sync icon files from the https://github.com/selfhst/icons GitHub repo to a local directory. 
 
 1. Decide on a location on your unRAID server where you will host the icon collection, something like `/mnt/user/appdata/selfhst-icons`
 2. Create a new user script and copy the below code into it. 
@@ -164,7 +158,25 @@ log "Sync complete."
 exit 0
 ```
 
-Now when you go to your unRAID docker page and click ADD CONTAINER, you should have selfhst-icons as an option. Select that and all of the fields will be populated. Make sure you use a free port from your system, set the ICON_SOURCE to local, set STANDARD_ICON_FORMAT to the format you want(svg is what I use), and it is very important all the mounted volumes are correct for your system
+### Docker XML Template
+The template is not yet available in the unRAID Community Applications so you will need to install it manually by downloading https://github.com/sceather/unraid-templates/blob/main/selfhst-icons.xml and place it in:
+
+```
+/boot/config/plugins/dockerMan/templates-user/
+```
+
+### Installing the Application
+
+1. Navigate to the **Docker** tab in unRAID
+2. Click **Add Container**
+3. Select the **selfhst-icons** template
+4. Settings will auto fill from the template but make sure they are correct for you.
+    - **Host paths** volume mounts
+    - **Port mappings** (ensure no conflicts)
+    - **ICON_SOURCE** set to local
+    - **STANDARD_ICON_FORMAT** set to the format you want(svg is what I use)
+5. Click **Apply** to deploy the container
+
 
 ```yaml
       # Specify a different internal port for communication with the application
@@ -194,13 +206,16 @@ Now when you go to your unRAID docker page and click ADD CONTAINER, you should h
       - /local/path/to/ico:/app/icons/ico:ro  # Only required if ICON_SOURCE is 'local' and STANDARD_ICON_FORMAT is 'ico'
       - /local/path/to/custom:/app/icons/custom:ro  # Optional mount for custom local icons
 ```
-Now click apply to deploy the container. Once it is running check the container logs and you should see something like:
+Now that the container is running check the logs and you should see something like:
 
 ```log
 Icon server listening on port 4050
 Icon source: Local volume
 Cache settings: TTL 3600s, Max 500 items
 ```
+
+### Building Links
+Icons can be referenced with the following URL conventions:
 
 | Icon | Link | Result |
 | :---- | :---- | :---- |
