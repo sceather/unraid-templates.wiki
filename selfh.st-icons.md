@@ -16,6 +16,6 @@ selfh.st/icons is a collection of logos and icons for self-hosted (and non-self-
 
 <sup>1</sup>Includes the following sizes: 16x16, 32x32, 48x48, 64x64, 128x128
 
-Custom Colors
+**`Custom Colors`**
 
 By default, the directory provides SVG icons (when available) in standard, dark, and light colors. Users looking to display the icons using colors of their choice can become a [paid member of selfh.st](https://selfh.st/perks) or [deploy the collection themselves](https://github.com/selfhst/icons/wiki).
