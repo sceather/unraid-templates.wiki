@@ -37,6 +37,13 @@ The template is not yet available in the unRAID Community Applications so you wi
 ```
 /boot/config/plugins/dockerMan/templates-user/
 ```
+Select a location on your unRAID server where you will host the icon collection, something like this:
+
+```
+/mnt/user/appdata/selfhst-icons
+```
+
+
 Now when you go to your unRAID docker page and click ADD CONTAINER, you should have selfhst-icons as an option. Select that and all of the fields will be populated. Make sure you use a free port from your system, set the ICON_SOURCE to local, set STANDARD_ICON_FORMAT to the format you want(svg is what I use), and it is very important all the mounted volumes are correct for your system
 
 ```yaml
