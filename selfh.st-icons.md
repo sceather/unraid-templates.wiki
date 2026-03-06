@@ -44,7 +44,9 @@ Select a location on your unRAID server where you will host the icon collection,
 ```
 Now that you know where you are going to store them we will create a user script to sync icon files from the https://github.com/selfhst/icons GitHub repo to a local directory. 
 
-Create a new user script and copy the below code into it. Modify the ICONS_DIR and SPARSE_FOLDER configuration to your setup. I am only syncing the svg and webp icons. You can do only one of them or all of them, it is up to you.
+Create a new user script and copy the below code into it. Modify the ICONS_DIR and SPARSE_FOLDER configuration to your setup. I am only syncing the svg and webp icons. You can do only one of them or all of them, it is up to you. Make sure the icon directory is correct!
+
+Save the script and set it to run on a schedule, I just put it to weekly. Run the script! If it worked you can go check your CONS_DIR to make sure they are there.
 
 ```sh
 #!/bin/bash
