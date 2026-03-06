@@ -33,6 +33,7 @@ The documentation covered on this page, [selfh.st/icons wiki](https://github.com
 
 ### Docker XML Template
 The template is not yet available in the unRAID Community Applications so you will need to install it manually by downloading https://github.com/sceather/unraid-templates/blob/main/selfhst-icons.xml and place it in:
+
 ```
 /boot/config/plugins/dockerMan/templates-user/
 ```
