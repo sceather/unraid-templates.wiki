@@ -42,9 +42,127 @@ Select a location on your unRAID server where you will host the icon collection,
 ```
 /mnt/user/appdata/selfhst-icons
 ```
+Now that you know where you are going to store them we will create a user script to sync icon files from the https://github.com/selfhst/icons GitHub repo to a local directory. 
 
-We will be useing git to copy the icons..
+Create a new user script and copy the below code into it. Modify the ICONS_DIR and SPARSE_FOLDER configuration to your setup. I am only syncing the svg and webp icons. You can do only one of them or all of them, it is up to you.
 
+```sh
+#!/bin/bash
+#name=Sync selfhst/icons Repository
+#description=Clones or pulls the selfhst/icons GitHub repository (SVG only via sparse checkout) to local storage for use with dashboard containers (Homarr, Homepage, Dashy, etc.).
+
+set -euo pipefail
+
+# ============================================================================
+# Configuration
+# ============================================================================
+REPO_URL="https://github.com/selfhst/icons.git"
+ICONS_DIR="/mnt/apps_cache/appdata/selfhst-icons"
+LOG_PREFIX="[selfhst-icons-sync]"
+LOCK_FILE="/tmp/selfhst-icons-sync.lock"
+
+# Folders to sync from the repository (add more as needed, e.g. "png webp avif ico")
+SPARSE_FOLDERS="svg webp"
+
+# ============================================================================
+# Logging
+# ============================================================================
+log() {
+    echo "${LOG_PREFIX} $(date '+%Y-%m-%d %H:%M:%S') $*"
+}
+
+# ============================================================================
+# Lock file to prevent concurrent runs
+# ============================================================================
+exec 9>"${LOCK_FILE}"
+if ! flock -n 9; then
+    log "ERROR: Another instance is already running. Exiting."
+    exit 1
+fi
+
+# ============================================================================
+# Pre-flight checks
+# ============================================================================
+log "Starting selfhst/icons sync..."
+log "Sparse checkout folders: ${SPARSE_FOLDERS}"
+
+if ! command -v git &>/dev/null; then
+    log "ERROR: git is not installed or not in PATH."
+    log "On Unraid, install the NerdTools plugin (via Community Applications) and enable git."
+    exit 1
+fi
+
+# ============================================================================
+# Clone (sparse) or pull
+# ============================================================================
+if [ ! -d "${ICONS_DIR}" ]; then
+    log "First run: sparse cloning repository..."
+
+    git clone --depth 1 --filter=blob:none --sparse "${REPO_URL}" "${ICONS_DIR}" \
+        || { log "ERROR: git clone failed. Check network connectivity and that the URL is correct."; exit 1; }
+
+    cd "${ICONS_DIR}"
+    git sparse-checkout set ${SPARSE_FOLDERS} \
+        || { log "ERROR: git sparse-checkout failed."; exit 1; }
+
+    log "Sparse clone completed successfully."
+
+elif [ -d "${ICONS_DIR}/.git" ]; then
+    log "Repository exists. Pulling latest changes..."
+    cd "${ICONS_DIR}"
+
+    # Ensure sparse-checkout is still configured correctly
+    git sparse-checkout set ${SPARSE_FOLDERS}
+
+    if ! git pull --ff-only; then
+        log "WARNING: git pull --ff-only failed. Attempting fetch + reset to sync with remote..."
+
+        # Detect the remote default branch instead of hardcoding 'main'
+        default_branch=$(git remote show origin | sed -n 's/.*HEAD branch: //p')
+        log "Detected default branch: ${default_branch}"
+
+        git fetch origin
+        git reset --hard "origin/${default_branch}" \
+            || { log "ERROR: Recovery sync failed. Manual intervention may be needed."; \
+                 log "Try deleting ${ICONS_DIR} and re-running this script for a fresh clone."; exit 1; }
+        log "Recovery sync completed successfully."
+    else
+        log "Pull completed successfully."
+    fi
+
+else
+    log "ERROR: ${ICONS_DIR} exists but is not a git repository."
+    log "Back up or remove this directory, then re-run the script for a fresh clone."
+    exit 1
+fi
+
+# ============================================================================
+# Verify icon directories and log file counts
+# ============================================================================
+log "Verifying icon directories..."
+for fmt in ${SPARSE_FOLDERS}; do
+    if [ -d "${ICONS_DIR}/${fmt}" ]; then
+        count=$(find "${ICONS_DIR}/${fmt}" -maxdepth 1 -type f | wc -l)
+        log "  ${fmt}/: ${count} files"
+    else
+        log "  WARNING: ${fmt}/ directory not found in repository"
+    fi
+done
+
+# ============================================================================
+# Set permissions (world-readable for container access)
+# ============================================================================
+log "Setting read-only permissions for container access..."
+chmod -R a+rX "${ICONS_DIR}"
+
+# ============================================================================
+# Summary
+# ============================================================================
+total_size=$(du -sh "${ICONS_DIR}" 2>/dev/null | cut -f1)
+log "Total disk usage: ${total_size}"
+log "Sync complete."
+exit 0
+```
 
 Now when you go to your unRAID docker page and click ADD CONTAINER, you should have selfhst-icons as an option. Select that and all of the fields will be populated. Make sure you use a free port from your system, set the ICON_SOURCE to local, set STANDARD_ICON_FORMAT to the format you want(svg is what I use), and it is very important all the mounted volumes are correct for your system
 
