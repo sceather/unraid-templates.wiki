@@ -18,6 +18,8 @@ When available, SVG icons are used as the starting point for all icon formats. O
 ## Custom Colors
 By default, the directory provides SVG icons (when available) in standard, dark, and light colors. Users looking to display the icons using colors of their choice can become a [paid member of selfh.st](https://selfh.st/perks) or [deploy the collection themselves](https://github.com/selfhst/icons/wiki).
 
+# Self Host
+
 ## Links
 - Website: https://selfh.st/icons/  
 - Documentation: https://github.com/selfhst/icons/wiki  
