@@ -1,6 +1,12 @@
-<img align="left" src="https://raw.githubusercontent.com/Finsys/dockhand/refs/heads/main/static/logo-light.webp" width="75" />
+<img align="left" src="https://raw.githubusercontent.com/Finsys/dockhand/refs/heads/main/static/logo-light.webp" width="70" />
 
-Dockhand is a powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity.<br/><br/>  
+Dockhand is a powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity. 
+
+## Links
+- Website: https://dockhand.pro  
+- Documentation: https://dockhand.pro/manual  
+- Project: https://github.com/Finsys/dockhand
+<br/>
 
 > [!IMPORTANT]
 > ☑️ Now listed in unRAID Community Applications
@@ -21,8 +27,3 @@ Dockhand is a powerful, intuitive Docker platform. Free for homelabs, ready for 
 - Database: SQLite or PostgreSQL via Drizzle ORM
 - Docker: direct docker API calls.
 
-
-## Links
-- Website: https://dockhand.pro  
-- Documentation: https://dockhand.pro/manual  
-- Project: https://github.com/Finsys/dockhand
