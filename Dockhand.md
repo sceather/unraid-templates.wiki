@@ -2,7 +2,7 @@
 
 Dockhand is a powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity.<br/><br/>  
 
-# ☑️ Listed on unRAID Community Applications 
+## ☑️ Listed on unRAID Community Applications 
 
 ## Features
 * Container Management: Start, stop, restart, and monitor containers in real-time
