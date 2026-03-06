@@ -49,7 +49,7 @@ Now that you know where you are going to store them we will create a user script
 ```sh
 #!/bin/bash
 #name=Sync selfhst/icons Repository
-#description=Clones or pulls the selfhst/icons GitHub repository (SVG only via sparse checkout) to local storage for use with dashboard containers (Homarr, Homepage, Dashy, etc.).
+#description=Does a git sparse clone/checkout of only specific folder from the selfhst/icons GitHub repository to local storage
 
 set -euo pipefail
 
