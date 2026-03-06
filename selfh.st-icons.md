@@ -31,22 +31,19 @@ By default, the directory provides SVG icons (when available) in standard, dark,
 ## Self Host Collection
 The documentation covered on this page, [selfh.st/icons wiki](https://github.com/selfhst/icons/wiki), outlines the process for deploying a container to reference and colorize [selfh.st/icons](https://selfh.st/icons) via HEX color codes. I will go over how I did it.
 
-### Deploy Docker Container
-
+### Docker XML Template
 The template is not yet available in the unRAID Community Applications so you will need to install it manually by downloading https://github.com/sceather/unraid-templates/blob/main/selfhst-icons.xml and place it in:
 ```
 /boot/config/plugins/dockerMan/templates-user/
 ```
-Select a location on your unRAID server where you will host the icon collection, something like this:
-
-```
-/mnt/user/appdata/selfhst-icons
-```
+### Create a User Script
 Now that you know where you are going to store them we will create a user script to sync icon files from the https://github.com/selfhst/icons GitHub repo to a local directory. 
 
-Create a new user script and copy the below code into it. Modify the ICONS_DIR and SPARSE_FOLDER configuration to your setup. I am only syncing the svg and webp icons. You can do only one of them or all of them, it is up to you. Make sure the icon directory is correct!
-
-Save the script and set it to run on a schedule, I just put it to weekly. Run the script! If it worked you can go check your CONS_DIR to make sure they are there.
+1. Decide on a location on your unRAID server where you will host the icon collection, something like `/mnt/user/appdata/selfhst-icons`
+2. Create a new user script and copy the below code into it. 
+3. Modify the ICONS_DIR and SPARSE_FOLDER configuration to your setup. I am only syncing the svg and webp icons. You can do only one of them or all of them, it is up to you. 
+4. Make sure the ICONS_DIR is correct!
+5. Save the script and set it to run on a schedule, I just put it to weekly. Run the script! If it worked you can go check your ICONS_DIR to make sure they are there.
 
 ```sh
 #!/bin/bash
