@@ -3,7 +3,7 @@
 Dockhand is a powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity.<br/><br/>  
 
 
-### Features
+Features
 * Container Management: Start, stop, restart, and monitor containers in real-time
 * Compose Stacks: Visual editor for Docker Compose deployments
 * Git Integration: Deploy stacks from Git repositories with webhooks and auto-sync
