@@ -1,5 +1,3 @@
-## [Dockhand](https://github.com/sceather/unraid-templates/blob/main/Dockhand.xml)
-
 <img align="left" src="https://raw.githubusercontent.com/Finsys/dockhand/refs/heads/main/static/logo-light.webp" width="75" />
 
 Dockhand is a powerful, intuitive Docker platform. Free for homelabs, ready for enterprise. SQLite by default, runs on a Raspberry Pi, zero telemetry, free forever. Self-host everything without the complexity.<br/><br/>  
