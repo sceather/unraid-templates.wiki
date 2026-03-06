@@ -12,7 +12,7 @@ Features
 * File Browser: Browse, upload, and download files from containers
 * Authentication: SSO via OIDC, local users, and optional RBAC (Enterprise)
 
-### Tech Stack
+Tech Stack
 - Base: own OS layer built from scratch using Wolfi packages via apko. Every package is explicitly declared in the Dockerfile.
 - Frontend: SvelteKit 2, Svelte 5, shadcn-svelte, TailwindCSS
 - Backend: Bun runtime with SvelteKit API routes
@@ -20,7 +20,7 @@ Features
 - Docker: direct docker API calls.
 
 
-### Links  
+Links  
 - Website: https://dockhand.pro  
 - Documentation: https://dockhand.pro/manual  
 - Project: https://github.com/Finsys/dockhand
