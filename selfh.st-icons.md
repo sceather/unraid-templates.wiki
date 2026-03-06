@@ -194,5 +194,18 @@ Now when you go to your unRAID docker page and click ADD CONTAINER, you should h
       - /local/path/to/ico:/app/icons/ico:ro  # Only required if ICON_SOURCE is 'local' and STANDARD_ICON_FORMAT is 'ico'
       - /local/path/to/custom:/app/icons/custom:ro  # Optional mount for custom local icons
 ```
+Now click apply to deploy the container. Once it is running check the container logs and you should see something like:
 
+```log
+Icon server listening on port 4050
+Icon source: Local volume
+Cache settings: TTL 3600s, Max 500 items
+```
+
+| Icon | Link | Result |
+| :---- | :---- | :---- |
+| Standard | `https://example.com/bookstack` | Serves a standard icon without a custom color |
+| Primary Color | `https://example.com/bookstack/primary` | Applies the custom color specified by the `PRIMARY_COLOR` variable |
+| Custom Color | `https://example.com/bookstack/8803fc` | Applies a custom color via HEX color code |
+| Custom Icon | `https://example.com/custom/bookstack.png` | Serves an icon from a user's custom collection |
 
