@@ -24,4 +24,4 @@ By default, the directory provides SVG icons (when available) in standard, dark,
 - Project: https://github.com/selfhst/icons
 
 ## Self Host Collection
-Information on how to host the icon collection is at [selfh.st/icons wiki](https://github.com/selfhst/icons/wiki). I am
+The [selfh.st/icons wiki](https://github.com/selfhst/icons/wiki) has the documentation on how to host the icon collection and I will go over how I did it.
