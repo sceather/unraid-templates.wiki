@@ -6,4 +6,4 @@ If the template is not available in the unRAID Community Applications yet you ca
 ```
 
 * Dockhand XML Template - https://github.com/sceather/unraid-templates/blob/main/Dockhand.xml
-* selfh.st/icons XML Template - https://github.com/sceather/unraid-templates/blob/main/Dockhand.xml
+* selfh.st/icons XML Template - https://github.com/sceather/unraid-templates/blob/main/selfh.st.icons.xml
