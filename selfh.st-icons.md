@@ -49,8 +49,8 @@ The script does a sparse, shallow clone of the icons repo: only the formats you 
 1. Pick a location. These examples use `/mnt/user/appdata/selfhst-icons`. A pool path such as `/mnt/cache/appdata/selfhst-icons` works too.
 2. **User Scripts → Add New Script**, name it `selfhst-icons-sync`, and paste the script below.
 3. Set `ICONS_DIR` and `SPARSE_FOLDERS` to suit you:
-   - `svg` is **required**: colored icons are made from it.
-   - `webp` is **required**: links without an extension return WebP, and WebP is the fallback for any other missing format.
+   - `svg` is **required** if you want colored icons: colors are applied to the SVG.
+   - `webp` is **recommended**: links without an extension, or with an extension the server doesn't support, return WebP.
    - `png` is recommended if you'll use the icons for Unraid Docker icons, or anything else that wants `.png`.
    - `avif` and `ico` only if you'll use them.
 4. Make sure `ICONS_DIR` doesn't exist yet, or is an earlier copy made by this script.
@@ -75,7 +75,7 @@ set -euo pipefail
 REPO_URL="${REPO_URL:-https://github.com/selfhst/icons.git}"
 ICONS_DIR="${ICONS_DIR:-/mnt/user/appdata/selfhst-icons}"
 # Formats to sync ("svg png webp avif ico"). Must match the folders you mount.
-# svg is required (colors are made from it); webp backs extensionless URLs.
+# svg is needed for colored icons; webp backs extensionless URLs.
 SPARSE_FOLDERS="${SPARSE_FOLDERS:-svg png webp}"
 LOCK_FILE="/tmp/selfhst-icons-sync.lock"
 LOG_PREFIX="[selfhst-icons-sync]"
@@ -166,8 +166,9 @@ say "Disk usage: $(du -sh "${ICONS_DIR}" 2>/dev/null | cut -f1). Sync complete."
 
 1. **Apps** tab → search for **selfhst-icons** → **Install**.
 2. Check the settings before you click **Apply**:
-   - **ICON_SOURCE:** the template defaults to `remote`. Change it to `local`, so icons are never fetched from the internet. Use `hybrid` if you'd rather fall back to the CDN for anything missing.
+   - **ICON_SOURCE:** a dropdown that defaults to `remote`. Pick `local`, so icons are never fetched from the internet. Use `hybrid` if you'd rather fall back to the CDN for anything missing.
    - **PRIMARY_COLOR:** the HEX color (no `#`) for `/<icon>/primary` links.
+   - **REMOTE_URL:** only used with `remote` or `hybrid`; leave the default.
    - **Paths:** the SVG and WebP paths must point at the synced folders. Point PNG, AVIF and ICO at their folders only if you sync them.
    - **Icons Custom:** your custom folder, outside the synced one.
    - **Port:** 4050, or any free port.
@@ -191,13 +192,13 @@ services:
       ICON_SOURCE: local                        # local | hybrid | remote
       PRIMARY_COLOR: 0f60d9
     volumes:
-      - /mnt/user/appdata/selfhst-icons/svg:/app/icons/svg:ro     # required
-      - /mnt/user/appdata/selfhst-icons/webp:/app/icons/webp:ro   # required
+      - /mnt/user/appdata/selfhst-icons/svg:/app/icons/svg:ro     # required for colors
+      - /mnt/user/appdata/selfhst-icons/webp:/app/icons/webp:ro   # recommended
       - /mnt/user/appdata/selfhst-icons/png:/app/icons/png:ro     # optional
       - /mnt/user/appdata/selfhst-icons-custom:/app/icons/custom:ro
 ```
 
-Optional settings, with their defaults: `LOG_LEVEL=info`, `CACHE_TTL=3600`, `CACHE_SIZE=500`, `REMOTE_URL` and `REMOTE_TIMEOUT=10` (remote/hybrid only), and `CORS_ALLOWED_ORIGINS=*`.
+Optional settings, with their defaults: `LOG_LEVEL=info`, `CACHE_TTL=3600`, `CACHE_SIZE=500`, `REMOTE_URL` and `REMOTE_TIMEOUT=10` (remote/hybrid only), and `CORS_ALLOWED_ORIGINS=*` (a comma-separated list of origins, each with `http://` or `https://`).
 
 ### Check it's working
 
@@ -220,7 +221,7 @@ The image has its own healthcheck, so Unraid shows the container as healthy once
 | Custom icon | `http://<server-ip>:4050/custom/bookstack.png` | A file from your custom folder |
 
 - **Find an icon's name** at [selfh.st/icons](https://selfh.st/icons): it's the lowercase, hyphenated name in the icon's link.
-- If the format you ask for doesn't exist for an icon, the server returns WebP instead.
+- An extension the server doesn't support (e.g. `.gif`) returns WebP.
 - **Custom icons** need the extension in the link and can't be recolored. Names are matched case-insensitively.
 
 ## 4. Using it for Unraid Docker icons
