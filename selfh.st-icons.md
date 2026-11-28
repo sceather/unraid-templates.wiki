@@ -11,9 +11,7 @@ This page is about **self-hosting** it instead: running the icons server on your
 - Icons repo: https://github.com/selfhst/icons
 - Icons server: https://github.com/selfhst/icons-server
 - Icons wiki: https://github.com/selfhst/icons/wiki
-
-> [!IMPORTANT]
-> This template is now listed in Unraid Community Applications.
+- Unraid template (Community Applications): https://ca.unraid.net/apps/selfhst-icons-06n3iek1imwq20
 
 ## Formats
 When available, SVG icons are used as the starting point for all icon formats. Otherwise, PNG is used.
@@ -164,19 +162,19 @@ say "Disk usage: $(du -sh "${ICONS_DIR}" 2>/dev/null | cut -f1). Sync complete."
 
 ## 2. Install the icons server
 
-### Option A: Unraid template
+### Option A: Unraid template (Community Applications)
 
-The template is in Community Applications:
-
-1. Search for selfhst-icons
-2. **Docker → Add Container**, and pick **selfhst-icons** from the template list.
-3. Check the settings:
-   - **ICON_SOURCE:** `local`, so icons are never fetched from the internet. Use `hybrid` if you'd rather fall back to the CDN for anything missing.
+1. **Apps** tab → search for **selfhst-icons** → **Install**.
+2. Check the settings before you click **Apply**:
+   - **ICON_SOURCE:** the template defaults to `remote`. Change it to `local`, so icons are never fetched from the internet. Use `hybrid` if you'd rather fall back to the CDN for anything missing.
    - **PRIMARY_COLOR:** the HEX color (no `#`) for `/<icon>/primary` links.
    - **Paths:** the SVG and WebP paths must point at the synced folders. Point PNG, AVIF and ICO at their folders only if you sync them.
    - **Icons Custom:** your custom folder, outside the synced one.
    - **Port:** 4050, or any free port.
-4. **Apply.**
+3. **Apply.**
+
+> [!NOTE]
+> Already installed from an older version of the template? Your settings stay as they were. The newer template drops `STANDARD_ICON_FORMAT` (the server no longer uses it) and moves the custom folder outside the synced one: check **Icons Custom** isn't still `/mnt/user/appdata/selfhst-icons/custom`.
 
 ### Option B: Docker Compose
 
@@ -218,7 +216,7 @@ The image has its own healthcheck, so Unraid shows the container as healthy once
 | Standard | `http://<server-ip>:4050/bookstack.png` | The icon in that format (`.png`, `.svg`, `.webp`, `.avif`, `.ico`) |
 | No extension | `http://<server-ip>:4050/bookstack` | WebP |
 | Primary color | `http://<server-ip>:4050/bookstack/primary` | SVG in `PRIMARY_COLOR` |
-| Custom color | `http://<server-ip>:4050/bookstack/8803fc` | SVG in that HEX color |
+| Custom color | `http://<server-ip>:4050/bookstack/8803fc` | SVG in that HEX color (`?color=8803fc` works too) |
 | Custom icon | `http://<server-ip>:4050/custom/bookstack.png` | A file from your custom folder |
 
 - **Find an icon's name** at [selfh.st/icons](https://selfh.st/icons): it's the lowercase, hyphenated name in the icon's link.
@@ -270,8 +268,10 @@ Then hard-refresh the Docker page (Ctrl+F5). This only removes cached copies; Un
 
 | Problem | Fix |
 | --- | --- |
-| Container stops: "Icon path … is not accessible" | `ICON_SOURCE` is `local` or `hybrid`, but the mounts are missing. Run the sync script, then check the volume paths. |
-| A link returns 404 | The name isn't in the set (check selfh.st/icons), or that format's folder isn't synced and mounted. With `local`, nothing is fetched from the internet. |
+| Container stops: "Icon path … is not accessible" | `ICON_SOURCE` is `local` or `hybrid`, but no icon folders are mounted at all. Check the volume paths. |
+| Container stops: "PRIMARY_COLOR … is not a valid 6-digit hex color" | Use 6 HEX digits, e.g. `0f60d9`. |
+| Every link returns 404 | The mounted folders are empty: usually the container started before the first sync, and Docker created empty folders. Run the sync script, then check the paths point at `…/selfhst-icons/svg` etc. |
+| One link returns 404 | The name isn't in the set (check selfh.st/icons), or that format's folder isn't synced and mounted. With `local`, nothing is fetched from the internet. |
 | Colors don't work for one icon | That icon has no SVG version. |
 | Unraid shows a broken or old icon | Clear the icon cache (above), then Ctrl+F5. |
 | Sync log: "exists but is not a git clone" | `ICONS_DIR` holds something else. Move it aside and run again. |
