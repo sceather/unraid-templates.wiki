@@ -166,9 +166,9 @@ say "Disk usage: $(du -sh "${ICONS_DIR}" 2>/dev/null | cut -f1). Sync complete."
 
 ### Option A: Unraid template
 
-The template isn't in Community Applications yet, so install it manually:
+The template is in Community Applications:
 
-1. Download [selfhst-icons.xml](https://github.com/sceather/unraid-templates/blob/main/selfhst-icons.xml) and copy it to `/boot/config/plugins/dockerMan/templates-user/`.
+1. Search for selfhst-icons
 2. **Docker → Add Container**, and pick **selfhst-icons** from the template list.
 3. Check the settings:
    - **ICON_SOURCE:** `local`, so icons are never fetched from the internet. Use `hybrid` if you'd rather fall back to the CDN for anything missing.
