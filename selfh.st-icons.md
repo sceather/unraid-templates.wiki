@@ -9,9 +9,6 @@ selfh.st/icons is a collection of logos and icons for self-hosted (and non-self-
 
 <br/>
 
-> [!IMPORTANT]
-> Not yet listed in unRAID Community Applications
-
 ## Formats
 When available, SVG icons are used as the starting point for all icon formats. Otherwise, PNG is used.
 
