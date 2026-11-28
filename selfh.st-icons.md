@@ -1,223 +1,279 @@
-<img align="left" src="https://github.com/selfhst/icons/blob/main/svg/selfh-st.svg" width="70" />
+<img align="left" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/selfh-st.svg" width="70" />
 
-selfh.st/icons is a collection of logos and icons for self-hosted (and non-self-hosted) software. The collection is available for browsing via the directory at [selfh.st/icons](https://selfh.st/icons) and served to users directly from this repo using the jsDelivr content delivery network. So you don't need to install anything if you want to use the jsDelivr CDN icons but the only reason I set this up was to self host the collection so I will guide you through how I set it up. 
+[selfh.st/icons](https://selfh.st/icons) is a collection of logos and icons for self-hosted (and non-self-hosted) software. You can browse it at [selfh.st/icons](https://selfh.st/icons), and it's served straight from its repo through the jsDelivr CDN, so you don't need to install anything to use it.
+
+This page is about **self-hosting** it instead: running the icons server on your Unraid box with a local copy of the whole collection, so icons load with no internet access, and you can recolor them.
+
+<br clear="left"/>
 
 ## Links
-- Website: https://selfh.st/icons/  
-- Documentation: https://github.com/selfhst/icons/wiki  
-- Project: https://github.com/selfhst/icons
+- Website: https://selfh.st/icons/
+- Icons repo: https://github.com/selfhst/icons
+- Icons server: https://github.com/selfhst/icons-server
+- Icons wiki: https://github.com/selfhst/icons/wiki
 
-<br/>
+> [!IMPORTANT]
+> The template is not yet listed in Unraid Community Applications. Install it manually (below), or use the Docker Compose version.
 
 ## Formats
 When available, SVG icons are used as the starting point for all icon formats. Otherwise, PNG is used.
 
- | Format | Availability |
- | --- | :---: |
- | SVG  | Most |
- | PNG | All |
- | WebP | All |
- | AVIF | All |
- | ICO<sup>1</sup> | All |
+| Format | Availability |
+| --- | :---: |
+| SVG | Most |
+| PNG | All |
+| WebP | All |
+| AVIF | All |
+| ICO<sup>1</sup> | All |
 
 <sup>1</sup>Includes the following sizes: 16x16, 32x32, 48x48, 64x64, 128x128
 
-## Custom Colors
-By default, the directory provides SVG icons (when available) in standard, dark, and light colors. Users looking to display the icons using colors of their choice can become a [paid member of selfh.st](https://selfh.st/perks) or [deploy the collection themselves](https://github.com/selfhst/icons/wiki).
+## Custom colors
+By default, the directory provides SVG icons (when available) in standard, dark, and light colors. To use colors of your choice, either become a [paid member of selfh.st](https://selfh.st/perks) or self-host the server as described here. Recoloring works only for icons that have an SVG.
 
-## Self Host Collection
-The documentation covered on this page, [selfh.st/icons wiki](https://github.com/selfhst/icons/wiki), outlines the process for deploying a container to reference and colorize [selfh.st/icons](https://selfh.st/icons) via HEX color codes. I will go over how I did it.
+## How it fits together
 
-### Create a User Script
-We need to create a user script to sync icon files from the https://github.com/selfhst/icons GitHub repo to a local directory. 
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Icon set | `/mnt/user/appdata/selfhst-icons/` | A sparse, shallow copy of the icons repo, kept up to date by a User Script |
+| Custom icons | `/mnt/user/appdata/selfhst-icons-custom/` | Your own icons, kept **separate** from the synced set |
+| Icons server | Docker container, port 4050 | Serves both over HTTP, and recolors SVGs |
 
-1. Decide on a location on your unRAID server where you will host the icon collection, something like `/mnt/user/appdata/selfhst-icons`
-2. Create a new user script and copy the below code into it. 
-3. Modify the ICONS_DIR and SPARSE_FOLDER configuration to your setup. I am only syncing the svg and webp icons. You can do only one of them or all of them, it is up to you. 
-4. Make sure the ICONS_DIR is correct!
-5. Save the script and set it to run on a schedule, I just put it to weekly. Run the script! If it worked you can go check your ICONS_DIR to make sure they are there.
+> [!WARNING]
+> Keep custom icons **outside** the synced folder. The synced folder can be deleted and re-downloaded at any time (that's the fix for a broken sync), and your custom icons would go with it.
+
+<br/>
+
+## 1. Sync the icon set (User Script)
+
+The script does a sparse, shallow clone of the icons repo: only the formats you choose, only the latest version. Each run makes the local copy match the repo exactly.
+
+1. Pick a location. These examples use `/mnt/user/appdata/selfhst-icons`. A pool path such as `/mnt/cache/appdata/selfhst-icons` works too.
+2. **User Scripts → Add New Script**, name it `selfhst-icons-sync`, and paste the script below.
+3. Set `ICONS_DIR` and `SPARSE_FOLDERS` to suit you:
+   - `svg` is **required**: colored icons are made from it.
+   - `webp` is **required**: links without an extension return WebP, and WebP is the fallback for any other missing format.
+   - `png` is recommended if you'll use the icons for Unraid Docker icons, or anything else that wants `.png`.
+   - `avif` and `ico` only if you'll use them.
+4. Make sure `ICONS_DIR` doesn't exist yet, or is an earlier copy made by this script.
+5. Set the schedule to **weekly**, then **Run Script** once. The log should end with a file count per format, like `svg/: 7513 files`.
+
+The script needs `git`: check with `git --version`, and if it's missing, install it with the NerdTools plugin. If the sync fails, it raises an Unraid notification. If GitHub is unreachable, the icons you already have keep working.
 
 ```sh
 #!/bin/bash
-#name=Sync selfhst/icons Repository
-#description=Does a git sparse clone/checkout of only specific folder from the selfhst/icons GitHub repository to local storage
+#name=Sync selfhst/icons
+#description=Sparse, shallow sync of selfh.st/icons to local storage for the icons server
+# Sync selfh.st/icons to local storage for the selfhst-icons stack.
+# Sparse, shallow clone: only the formats in SPARSE_FOLDERS, only the latest commit.
+# Safe to delete ICONS_DIR and re-run: it holds nothing but the downloaded set.
+# Keep custom icons in a separate folder, never inside ICONS_DIR.
 
 set -euo pipefail
 
 # ============================================================================
-# Configuration
+# Configuration (environment variables override these, e.g. for testing)
 # ============================================================================
-REPO_URL="https://github.com/selfhst/icons.git"
-ICONS_DIR="/mnt/apps_cache/appdata/selfhst-icons"
-LOG_PREFIX="[selfhst-icons-sync]"
+REPO_URL="${REPO_URL:-https://github.com/selfhst/icons.git}"
+ICONS_DIR="${ICONS_DIR:-/mnt/user/appdata/selfhst-icons}"
+# Formats to sync ("svg png webp avif ico"). Must match the folders you mount.
+# svg is required (colors are made from it); webp backs extensionless URLs.
+SPARSE_FOLDERS="${SPARSE_FOLDERS:-svg png webp}"
 LOCK_FILE="/tmp/selfhst-icons-sync.lock"
-
-# Folders to sync from the repository (add more as needed, e.g. "png webp avif ico")
-SPARSE_FOLDERS="svg webp"
+LOG_PREFIX="[selfhst-icons-sync]"
 
 # ============================================================================
-# Logging
+# Helpers (optional lib/common.sh adds Unraid notifications)
 # ============================================================================
-log() {
-    echo "${LOG_PREFIX} $(date '+%Y-%m-%d %H:%M:%S') $*"
+COMMON="$(dirname "$0")/../../lib/common.sh"
+if [[ -f "$COMMON" ]]; then
+    # shellcheck source=/dev/null
+    source "$COMMON"
+else
+    log() { echo "[$(date '+%F %T')] $*"; }
+    notify() {  # Unraid's notification system, if present
+        local n=/usr/local/emhttp/webGui/scripts/notify
+        [[ -x "$n" ]] && "$n" -e "selfh.st icons" -i "$1" -s "$2" -d "$3" || true
+    }
+fi
+say() { log "${LOG_PREFIX} $*"; }
+fail() {
+    say "ERROR: $*"
+    notify warning "selfh.st icons sync failed" "$*"
+    exit 1
 }
 
 # ============================================================================
-# Lock file to prevent concurrent runs
+# One run at a time
 # ============================================================================
 exec 9>"${LOCK_FILE}"
-if ! flock -n 9; then
-    log "ERROR: Another instance is already running. Exiting."
-    exit 1
-fi
+flock -n 9 || { say "Another run is in progress. Exiting."; exit 0; }
+
+say "Starting sync of ${REPO_URL} -> ${ICONS_DIR} (${SPARSE_FOLDERS})"
+command -v git >/dev/null || fail "git is not installed or not in PATH."
 
 # ============================================================================
-# Pre-flight checks
+# Clone (first run) or update
 # ============================================================================
-log "Starting selfhst/icons sync..."
-log "Sparse checkout folders: ${SPARSE_FOLDERS}"
-
-if ! command -v git &>/dev/null; then
-    log "ERROR: git is not installed or not in PATH."
-    log "On Unraid, install the NerdTools plugin (via Community Applications) and enable git."
-    exit 1
-fi
-
-# ============================================================================
-# Clone (sparse) or pull
-# ============================================================================
-if [ ! -d "${ICONS_DIR}" ]; then
-    log "First run: sparse cloning repository..."
-
+if [[ ! -e "${ICONS_DIR}" ]]; then
+    say "First run: sparse, shallow clone..."
     git clone --depth 1 --filter=blob:none --sparse "${REPO_URL}" "${ICONS_DIR}" \
-        || { log "ERROR: git clone failed. Check network connectivity and that the URL is correct."; exit 1; }
-
+        || fail "git clone failed. Check network access to GitHub."
     cd "${ICONS_DIR}"
-    git sparse-checkout set ${SPARSE_FOLDERS} \
-        || { log "ERROR: git sparse-checkout failed."; exit 1; }
+    # shellcheck disable=SC2086
+    git sparse-checkout set ${SPARSE_FOLDERS} || fail "git sparse-checkout failed."
+    say "Clone complete."
 
-    log "Sparse clone completed successfully."
-
-elif [ -d "${ICONS_DIR}/.git" ]; then
-    log "Repository exists. Pulling latest changes..."
+elif [[ -d "${ICONS_DIR}/.git" ]]; then
     cd "${ICONS_DIR}"
+    # Re-apply in case SPARSE_FOLDERS changed
+    # shellcheck disable=SC2086
+    git sparse-checkout set ${SPARSE_FOLDERS} || fail "git sparse-checkout failed."
 
-    # Ensure sparse-checkout is still configured correctly
-    git sparse-checkout set ${SPARSE_FOLDERS}
-
-    if ! git pull --ff-only; then
-        log "WARNING: git pull --ff-only failed. Attempting fetch + reset to sync with remote..."
-
-        # Detect the remote default branch instead of hardcoding 'main'
-        default_branch=$(git remote show origin | sed -n 's/.*HEAD branch: //p')
-        log "Detected default branch: ${default_branch}"
-
-        git fetch origin
-        git reset --hard "origin/${default_branch}" \
-            || { log "ERROR: Recovery sync failed. Manual intervention may be needed."; \
-                 log "Try deleting ${ICONS_DIR} and re-running this script for a fresh clone."; exit 1; }
-        log "Recovery sync completed successfully."
-    else
-        log "Pull completed successfully."
-    fi
+    # A read-only mirror: always match the remote exactly (fetch + reset, never merge),
+    # so a local change or an upstream history rewrite can't leave it stuck.
+    branch=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##' || true)
+    branch="${branch:-main}"
+    before=$(git rev-parse --short HEAD)
+    git fetch --depth 1 origin "${branch}" || fail "git fetch failed. Check network access to GitHub."
+    git reset --hard --quiet "origin/${branch}" \
+        || fail "Reset failed. Delete ${ICONS_DIR} and run again for a fresh clone (it holds only downloaded icons)."
+    after=$(git rev-parse --short HEAD)
+    if [[ "$before" == "$after" ]]; then say "Already up to date (${after})."; else say "Updated ${before} -> ${after}."; fi
 
 else
-    log "ERROR: ${ICONS_DIR} exists but is not a git repository."
-    log "Back up or remove this directory, then re-run the script for a fresh clone."
-    exit 1
+    fail "${ICONS_DIR} exists but is not a git clone. Move it aside, then run again."
 fi
 
 # ============================================================================
-# Verify icon directories and log file counts
+# Check each format folder
 # ============================================================================
-log "Verifying icon directories..."
 for fmt in ${SPARSE_FOLDERS}; do
-    if [ -d "${ICONS_DIR}/${fmt}" ]; then
-        count=$(find "${ICONS_DIR}/${fmt}" -maxdepth 1 -type f | wc -l)
-        log "  ${fmt}/: ${count} files"
+    if [[ -d "${ICONS_DIR}/${fmt}" ]]; then
+        say "  ${fmt}/: $(find "${ICONS_DIR}/${fmt}" -maxdepth 1 -type f | wc -l) files"
     else
-        log "  WARNING: ${fmt}/ directory not found in repository"
+        fail "${fmt}/ is missing after sync. Is '${fmt}' a folder in ${REPO_URL}?"
     fi
 done
 
-# ============================================================================
-# Set permissions (world-readable for container access)
-# ============================================================================
-log "Setting read-only permissions for container access..."
+# Readable by the container (it runs as an unprivileged user and mounts these read-only)
 chmod -R a+rX "${ICONS_DIR}"
 
-# ============================================================================
-# Summary
-# ============================================================================
-total_size=$(du -sh "${ICONS_DIR}" 2>/dev/null | cut -f1)
-log "Total disk usage: ${total_size}"
-log "Sync complete."
-exit 0
+say "Disk usage: $(du -sh "${ICONS_DIR}" 2>/dev/null | cut -f1). Sync complete."
 ```
 
-### Docker XML Template
-The template is not yet available in the unRAID Community Applications so you will need to install it manually by downloading https://github.com/sceather/unraid-templates/blob/main/selfhst-icons.xml and place it in:
+## 2. Install the icons server
 
-```
-/boot/config/plugins/dockerMan/templates-user/
-```
+### Option A: Unraid template
 
-### Installing the Application
+The template isn't in Community Applications yet, so install it manually:
 
-1. Navigate to the **Docker** tab in unRAID
-2. Click **Add Container**
-3. Select the **selfhst-icons** template
-4. Settings will auto fill from the template but make sure they are correct for you.
-    - **Host paths** volume mounts
-    - **Port mappings** (ensure no conflicts)
-    - **ICON_SOURCE** set to local
-    - **STANDARD_ICON_FORMAT** set to the format you want(svg is what I use)
-5. Click **Apply** to deploy the container
+1. Download [selfhst-icons.xml](https://github.com/sceather/unraid-templates/blob/main/selfhst-icons.xml) and copy it to `/boot/config/plugins/dockerMan/templates-user/`.
+2. **Docker → Add Container**, and pick **selfhst-icons** from the template list.
+3. Check the settings:
+   - **ICON_SOURCE:** `local`, so icons are never fetched from the internet. Use `hybrid` if you'd rather fall back to the CDN for anything missing.
+   - **PRIMARY_COLOR:** the HEX color (no `#`) for `/<icon>/primary` links.
+   - **Paths:** the SVG and WebP paths must point at the synced folders. Point PNG, AVIF and ICO at their folders only if you sync them.
+   - **Icons Custom:** your custom folder, outside the synced one.
+   - **Port:** 4050, or any free port.
+4. **Apply.**
 
+### Option B: Docker Compose
 
 ```yaml
-      # Specify a different internal port for communication with the application
+services:
+  selfhst-icons:
+    image: ghcr.io/selfhst/icons:4.1.0          # pin a release; check the repo for the latest
+    container_name: selfhst-icons
+    restart: unless-stopped
+    ports:
+      - 4050:4050
+    environment:
       PORT: 4050
-
-      # Specify a primary custom icon color to easily apply or update icons in bulk
-      # Note: See the 'Building Links' section below for how to reference the primary color in URLs
+      ICON_SOURCE: local                        # local | hybrid | remote
       PRIMARY_COLOR: 0f60d9
-
-      # Set to 'local' to use local icon files (requires volume mount)
-      ICON_SOURCE: local
-
-      # Specify a remote URL to serve icons from somewhere other than this repository
-      # Note: The URL must serve paths for /svg and the STANDARD_ICON_FORMAT below from its root
-      REMOTE_URL: https://cdn.jsdelivr.net/gh/selfhst/icons@main
-
-      # Specify an icon format to use when a custom color is not specified
-      # By default, this is set to 'webp' as not all icons have SVG versions
-      STANDARD_ICON_FORMAT: webp
-
-    # Volumes are only required if ICON_SOURCE is set to 'local'
     volumes:
-      - /local/path/to/svg:/app/icons/svg:ro  # Always required if ICON_SOURCE is 'local'
-      - /local/path/to/png:/app/icons/png:ro  # Only required if ICON_SOURCE is 'local' and STANDARD_ICON_FORMAT is 'png'
-      - /local/path/to/webp:/app/icons/webp:ro  # Only required if ICON_SOURCE is 'local' and STANDARD_ICON_FORMAT is 'webp'
-      - /local/path/to/avif:/app/icons/avif:ro  # Only required if ICON_SOURCE is 'local' and STANDARD_ICON_FORMAT is 'avif'
-      - /local/path/to/ico:/app/icons/ico:ro  # Only required if ICON_SOURCE is 'local' and STANDARD_ICON_FORMAT is 'ico'
-      - /local/path/to/custom:/app/icons/custom:ro  # Optional mount for custom local icons
-```
-Now that the container is running check the logs and you should see something like:
-
-```log
-Icon server listening on port 4050
-Icon source: Local volume
-Cache settings: TTL 3600s, Max 500 items
+      - /mnt/user/appdata/selfhst-icons/svg:/app/icons/svg:ro     # required
+      - /mnt/user/appdata/selfhst-icons/webp:/app/icons/webp:ro   # required
+      - /mnt/user/appdata/selfhst-icons/png:/app/icons/png:ro     # optional
+      - /mnt/user/appdata/selfhst-icons-custom:/app/icons/custom:ro
 ```
 
-### Building Links
-Icons can be referenced with the following URL conventions:
+Optional settings, with their defaults: `LOG_LEVEL=info`, `CACHE_TTL=3600`, `CACHE_SIZE=500`, `REMOTE_URL` and `REMOTE_TIMEOUT=10` (remote/hybrid only), and `CORS_ALLOWED_ORIGINS=*`.
+
+### Check it's working
+
+The container log should show it listening on port 4050 with a local icon source. Then open these in a browser:
+
+- `http://<server-ip>:4050/bookstack.png`, a standard icon
+- `http://<server-ip>:4050/bookstack/primary`, in your `PRIMARY_COLOR`
+- `http://<server-ip>:4050/custom/<one-of-yours>.png`, a custom icon
+
+The image has its own healthcheck, so Unraid shows the container as healthy once it's up. It runs as an unprivileged user (`65534`), so the icon files must be world-readable; the sync script takes care of that. The image has no shell, so the container's **Console** option won't work.
+
+## 3. Building links
 
 | Icon | Link | Result |
-| :---- | :---- | :---- |
-| Standard | `https://example.com/bookstack` | Serves a standard icon without a custom color |
-| Primary Color | `https://example.com/bookstack/primary` | Applies the custom color specified by the `PRIMARY_COLOR` variable |
-| Custom Color | `https://example.com/bookstack/8803fc` | Applies a custom color via HEX color code |
-| Custom Icon | `https://example.com/custom/bookstack.png` | Serves an icon from a user's custom collection |
+| :--- | :--- | :--- |
+| Standard | `http://<server-ip>:4050/bookstack.png` | The icon in that format (`.png`, `.svg`, `.webp`, `.avif`, `.ico`) |
+| No extension | `http://<server-ip>:4050/bookstack` | WebP |
+| Primary color | `http://<server-ip>:4050/bookstack/primary` | SVG in `PRIMARY_COLOR` |
+| Custom color | `http://<server-ip>:4050/bookstack/8803fc` | SVG in that HEX color |
+| Custom icon | `http://<server-ip>:4050/custom/bookstack.png` | A file from your custom folder |
 
+- **Find an icon's name** at [selfh.st/icons](https://selfh.st/icons): it's the lowercase, hyphenated name in the icon's link.
+- If the format you ask for doesn't exist for an icon, the server returns WebP instead.
+- **Custom icons** need the extension in the link and can't be recolored. Names are matched case-insensitively.
+
+## 4. Using it for Unraid Docker icons
+
+Since Unraid 7.3.2, a plain local path such as `/mnt/user/appdata/icons/plex.png` no longer works as a Docker icon; local files need `file:///…`. Browser-based dashboards such as Dockwatch or Homepage can't show local paths at all, because your browser can't read the server's disk.
+
+A link to your icons server works almost everywhere:
+
+- **Unraid template containers:** set **Icon URL** to `http://<server-ip>:4050/plex.png`.
+- **Compose containers started some other way** (not Compose Manager Plus):
+  ```yaml
+      labels:
+        net.unraid.docker.icon: http://<server-ip>:4050/plex.png
+  ```
+- **Compose Manager Plus:** use the file path instead (below).
+
+Use `.png` links for Unraid icons.
+
+### Compose Manager Plus: use the file path instead
+
+Compose Manager Plus fetches compose containers' icons (the `net.unraid.docker.icon` label) and stacks' **Icon URL** itself, and as a security measure it **refuses URLs on private networks** such as `192.168.x.x`. It also rejects `file://`. Your icons server's link won't load there, so point at the synced files directly:
+
+```yaml
+    labels:
+      net.unraid.docker.icon: /mnt/user/appdata/selfhst-icons/png/plex.png
+```
+
+- The stack's **Icon URL** takes the same path.
+- Custom icons: `/mnt/user/appdata/selfhst-icons-custom/my-app.png`.
+- Compose Manager reads files under `/mnt/` directly and converts them. Sync `png` for this, since a file path has no WebP fallback.
+- **Trade-off:** browser dashboards like Dockwatch can't show a local path, so compose containers' icons appear broken there. Turn on **autostart** for the icons container, so it's up before Unraid fetches icons after a reboot.
+
+### Clearing Unraid's icon cache
+
+Unraid downloads each container's icon once and caches it, including a failed download. After changing icon links, or if icons show as broken (for example because the icons server wasn't up yet), clear the cache:
+
+```bash
+find /var/lib/docker/unraid/images/ /var/local/emhttp/plugins/dynamix.docker.manager/images/ -type f -delete
+rm -f /var/local/emhttp/plugins/dynamix.docker.manager/docker.json
+```
+
+Then hard-refresh the Docker page (Ctrl+F5). This only removes cached copies; Unraid fetches every icon again. It's handy as a User Script with no schedule.
+
+## 5. Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| Container stops: "Icon path … is not accessible" | `ICON_SOURCE` is `local` or `hybrid`, but the mounts are missing. Run the sync script, then check the volume paths. |
+| A link returns 404 | The name isn't in the set (check selfh.st/icons), or that format's folder isn't synced and mounted. With `local`, nothing is fetched from the internet. |
+| Colors don't work for one icon | That icon has no SVG version. |
+| Unraid shows a broken or old icon | Clear the icon cache (above), then Ctrl+F5. |
+| Sync log: "exists but is not a git clone" | `ICONS_DIR` holds something else. Move it aside and run again. |
+| Sync log: "Reset failed" | Delete `ICONS_DIR` and run again for a fresh copy. It only holds downloaded icons, which is why custom icons live elsewhere. |
+| Sync log: "`<format>`/ is missing" | That name in `SPARSE_FOLDERS` isn't a folder in the icons repo. Check for typos. |
