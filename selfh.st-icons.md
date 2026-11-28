@@ -13,7 +13,7 @@ This page is about **self-hosting** it instead: running the icons server on your
 - Icons wiki: https://github.com/selfhst/icons/wiki
 
 > [!IMPORTANT]
-> The template is not yet listed in Unraid Community Applications. Install it manually (below), or use the Docker Compose version.
+> This template is now listed in Unraid Community Applications.
 
 ## Formats
 When available, SVG icons are used as the starting point for all icon formats. Otherwise, PNG is used.
